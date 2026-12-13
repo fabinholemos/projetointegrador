@@ -101,14 +101,33 @@ function executar(opcao) {
   }
 }
 
-function despesas() {
+function somar(lista) {
   let total = 0;
-  let valor;
+  for (const despesa of lista) total += Math.round(despesa.valor * 100);
+  return total / 100;
+}
+
+function resumo(lista, pessoas) {
+  const total = somar(lista);
+  return "Total: " + moeda(total) + "\nPessoas: " + pessoas +
+    "\nPor pessoa: " + detalharDivisao(total, pessoas);
+}
+
+function despesas() {
+  const lista = [];
   do {
-    valor = pedir("Valor da despesa (0 para encerrar)");
-    total += valor;
-  } while (valor !== 0);
-  if (total === 0) return alert("Nenhuma despesa informada.");
+    const descricao = prompt("Descrição da despesa");
+    if (descricao === null) return;
+    if (!descricao.trim()) {
+      alert("Preencha a descrição.");
+      continue;
+    }
+    const valor = pedir("Valor da despesa", "positivo");
+    lista.push({descricao: descricao.trim(), valor});
+    if (!confirm("Adicionar outra despesa?")) break;
+  } while (true);
   const pessoas = pedir("Quantas pessoas?", "inteiro");
-  alert("Total: " + moeda(total) + "\nPor pessoa: " + detalharDivisao(total, pessoas));
+  let itens = "";
+  for (const item of lista) itens += item.descricao + ": " + moeda(item.valor) + "\n";
+  alert(itens + "\n" + resumo(lista, pessoas));
 }

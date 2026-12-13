@@ -67,40 +67,6 @@ function resultadoInvestimento(inicial, aporte, taxa, meses) {
     "\nRendimento: " + moeda(resultado.rendimento) + "\nSaldo final: " + moeda(resultado.saldo);
 }
 
-function pedir(campo, tipo) {
-  while (true) {
-    const texto = prompt(campo);
-    if (texto === null) throw Error("Operação cancelada.");
-    try {
-      return validar(texto, tipo);
-    } catch (erro) {
-      alert(erro.message);
-    }
-  }
-}
-
-function executar(opcao) {
-  try {
-    switch (opcao) {
-      case 1:
-        alert(resultadoDesconto(pedir("Preço original", "positivo"), pedir("Desconto (%)", "desconto")));
-        break;
-      case 2:
-        alert(resultadoParcelas(pedir("Total da compra", "positivo"), pedir("Parcelas", "inteiro")));
-        break;
-      case 3:
-        alert(resultadoInvestimento(pedir("Valor inicial"), pedir("Aporte mensal"),
-          pedir("Rendimento mensal (%)", "taxa"), pedir("Meses", "inteiro")));
-        break;
-      case 4:
-        despesas();
-        break;
-    }
-  } catch (erro) {
-    alert(erro.message);
-  }
-}
-
 function somar(lista) {
   let total = 0;
   for (const despesa of lista) total += Math.round(despesa.valor * 100);
@@ -113,21 +79,77 @@ function resumo(lista, pessoas) {
     "\nPor pessoa: " + detalharDivisao(total, pessoas);
 }
 
-function despesas() {
-  const lista = [];
-  do {
-    const descricao = prompt("Descrição da despesa");
-    if (descricao === null) return;
-    if (!descricao.trim()) {
-      alert("Preencha a descrição.");
-      continue;
+function conectar(id, calcular) {
+  const formulario = document.getElementById(id);
+  const saida = formulario.querySelector("output");
+  formulario.addEventListener("input", () => saida.textContent = "");
+  formulario.addEventListener("submit", evento => {
+    evento.preventDefault();
+    try {
+      const valores = [];
+      for (const campo of formulario.querySelectorAll("input")) {
+        try {
+          valores.push(validar(campo.value, campo.dataset.tipo));
+        } catch (erro) {
+          campo.focus();
+          throw Error(campo.parentElement.textContent.trim() + ": " + erro.message);
+        }
+      }
+      saida.textContent = calcular(...valores);
+    } catch (erro) {
+      saida.textContent = erro.message;
     }
-    const valor = pedir("Valor da despesa", "positivo");
-    lista.push({descricao: descricao.trim(), valor});
-    if (!confirm("Adicionar outra despesa?")) break;
-  } while (true);
-  const pessoas = pedir("Quantas pessoas?", "inteiro");
-  let itens = "";
-  for (const item of lista) itens += item.descricao + ": " + moeda(item.valor) + "\n";
-  alert(itens + "\n" + resumo(lista, pessoas));
+  });
 }
+
+conectar("desconto", resultadoDesconto);
+conectar("parcelas", resultadoParcelas);
+conectar("investimento", resultadoInvestimento);
+
+const despesas = [];
+const formulario = document.querySelector("#despesas");
+const descricao = document.querySelector("#descricao");
+const valor = document.querySelector("#valor");
+const pessoas = document.querySelector("#pessoas");
+const lista = document.querySelector("#lista");
+const aviso = document.querySelector("#aviso");
+const resultado = document.querySelector("#resumo");
+
+function atualizar() {
+  lista.replaceChildren();
+  despesas.forEach((item, indice) => {
+    const linha = document.createElement("li");
+    linha.textContent = item.descricao + " • " + moeda(item.valor);
+    const remover = document.createElement("button");
+    remover.textContent = "Remover";
+    remover.type = "button";
+    remover.addEventListener("click", () => {
+      despesas.splice(indice, 1);
+      atualizar();
+    });
+    linha.append(remover);
+    lista.append(linha);
+  });
+  try {
+    resultado.textContent = resumo(despesas, validar(pessoas.value, "inteiro"));
+  } catch (erro) {
+    resultado.textContent = "Total: " + moeda(somar(despesas)) + "\nPessoas: " + erro.message;
+  }
+}
+
+formulario.addEventListener("submit", evento => {
+  evento.preventDefault();
+  aviso.textContent = "";
+  try {
+    const nome = descricao.value.trim();
+    if (!nome) throw Error("Informe a descrição da despesa.");
+    despesas.push({descricao: nome, valor: validar(valor.value, "positivo")});
+    formulario.reset();
+    descricao.focus();
+    atualizar();
+  } catch (erro) {
+    aviso.textContent = erro.message;
+  }
+});
+pessoas.addEventListener("input", atualizar);
+atualizar();

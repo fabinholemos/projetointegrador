@@ -9,7 +9,7 @@
 </head>
 <body>
 <header><div>
-  <small>PROGRAMAÇÃO WEB I · ETAPA 02</small>
+  <small>PROGRAMAÇÃO WEB I · ETAPA 03</small>
   <h1>Central de Utilidades</h1>
   <p>Quatro ferramentas para organizar compras, planejar investimentos e dividir gastos.</p>
 </div></header>
@@ -17,34 +17,55 @@
   <section>
     <h2><b aria-hidden="true">%</b>Calculadora de descontos</h2>
     <p>Veja quanto você economiza na compra.</p>
-    <aside>Esboço da interface
-Campos • Preço original (R$) / Desconto (%)
-Resultado • Preço original, desconto, economia e preço final</aside>
-    <button onclick="executar(1)">Abrir ferramenta</button>
+    <form id="desconto">
+      <div class="campos">
+        <label>Preço original (R$)<input inputmode="decimal" data-tipo="positivo"></label>
+        <label>Desconto (%)<input inputmode="decimal" data-tipo="desconto"></label>
+      </div>
+      <button>Calcular desconto</button>
+      <output></output>
+    </form>
   </section>
   <section>
     <h2><b aria-hidden="true">÷</b>Calculadora de parcelas</h2>
     <p>Divida uma compra sem juros.</p>
-    <aside>Esboço da interface
-Campos • Total da compra (R$) / Nº de parcelas
-Resultado • Total e valor das parcelas</aside>
-    <button onclick="executar(2)">Abrir ferramenta</button>
+    <form id="parcelas">
+      <div class="campos">
+        <label>Total da compra (R$)<input inputmode="decimal" data-tipo="positivo"></label>
+        <label>Nº de parcelas<input inputmode="numeric" data-tipo="inteiro"></label>
+      </div>
+      <button>Calcular parcelas</button>
+      <output></output>
+    </form>
   </section>
   <section>
     <h2><b aria-hidden="true">↗</b>Simulador de investimentos</h2>
     <p>O aporte entra no fim de cada mês, após o rendimento.</p>
-    <aside>Esboço da interface
-Campos • Valor inicial (R$) / Aporte mensal (R$) / Taxa mensal (%) / Prazo em meses
-Resultado • Total investido, rendimento e saldo final</aside>
-    <button onclick="executar(3)">Abrir ferramenta</button>
+    <form id="investimento">
+      <div class="campos">
+        <label>Valor inicial (R$)<input inputmode="decimal" data-tipo="dinheiro"></label>
+        <label>Aporte mensal (R$)<input inputmode="decimal" data-tipo="dinheiro"></label>
+        <label>Taxa mensal (%)<input inputmode="decimal" data-tipo="taxa"></label>
+        <label>Prazo em meses<input inputmode="numeric" data-tipo="inteiro"></label>
+      </div>
+      <button>Simular investimento</button>
+      <output></output>
+    </form>
   </section>
   <section>
     <h2><b aria-hidden="true">+</b>Divisor de despesas</h2>
     <p>Adicione os gastos e divida a conta entre as pessoas.</p>
-    <aside>Esboço da interface
-Campos • Descrição / Valor (R$) / Pessoas
-Resultado • Lista de gastos, total e valor por pessoa</aside>
-    <button onclick="executar(4)">Abrir ferramenta</button>
+    <form id="despesas">
+      <div class="campos">
+        <label>Descrição<input id="descricao" placeholder="Ex. Pizza" maxlength="80"></label>
+        <label>Valor (R$)<input id="valor" inputmode="decimal"></label>
+      </div>
+      <button>Adicionar despesa</button>
+      <output id="aviso"></output>
+    </form>
+    <ul id="lista"></ul>
+    <label>Nº de pessoas<input id="pessoas" inputmode="numeric" value="2"></label>
+    <output id="resumo"></output>
   </section>
 </main>
 <footer>Projeto Integrador · Técnico em Informática para Internet</footer>
